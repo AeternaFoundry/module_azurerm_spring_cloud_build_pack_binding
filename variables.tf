@@ -23,6 +23,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_build_pack_bindings : (
+        v.binding_type == null || (contains(["ApplicationInsights", "ApacheSkyWalking", "AppDynamics", "Dynatrace", "NewRelic", "ElasticAPM"], v.binding_type))
+      )
+    ])
+    error_message = "must be one of: ApplicationInsights, ApacheSkyWalking, AppDynamics, Dynatrace, NewRelic, ElasticAPM"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_build_pack_bindings : (
         v.launch == null || (v.launch.properties == null || (alltrue([for x in v.launch.properties : length(x) > 0])))
       )
     ])
@@ -36,6 +44,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
